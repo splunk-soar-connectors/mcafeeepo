@@ -257,15 +257,15 @@ class EpoConnector(BaseConnector):
 
     def _apply_tag(self, action_result, host, tag):
         try:
-            _, res = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, _ = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
 
         except Exception:  # Something went wrong
             return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
 
-        if res == 0:  # Something else went wrong
-            return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
-        else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
 
     def _remove_tag(self, param):
         """actual handler for remove_tag action"""
@@ -316,14 +316,14 @@ class EpoConnector(BaseConnector):
 
     def _clear_tag(self, action_result, host, tag):
         try:
-            _, resp = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, _ = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
 
-        if resp == 0:
-            return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
-        else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
 
     def _get_device_info(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
