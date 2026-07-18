@@ -1,9 +1,9 @@
 # McAfee ePO
 
-Publisher: Splunk \
-Connector Version: 2.1.4 \
-Product Vendor: McAfee \
-Product Name: McAfee ePO \
+Publisher: Splunk <br>
+Connector Version: 2.1.4 <br>
+Product Vendor: McAfee <br>
+Product Name: McAfee ePO <br>
 Minimum Product Version: 5.2.0
 
 This app implements various endpoint based investigative and containment actions by integrating with McAfee ePO
@@ -49,18 +49,18 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate connectivity to McAfee ePO \
-[add tag](#action-add-tag) - Add a tag to an endpoint \
-[remove tag](#action-remove-tag) - Remove a tag from the endpoint \
-[get device info](#action-get-device-info) - Get information about an endpoint \
-[quarantine device](#action-quarantine-device) - Send the quarantine tag to the endpoint \
+[test connectivity](#action-test-connectivity) - Validate connectivity to McAfee ePO <br>
+[add tag](#action-add-tag) - Add a tag to an endpoint <br>
+[remove tag](#action-remove-tag) - Remove a tag from the endpoint <br>
+[get device info](#action-get-device-info) - Get information about an endpoint <br>
+[quarantine device](#action-quarantine-device) - Send the quarantine tag to the endpoint <br>
 [unquarantine device](#action-unquarantine-device) - Remove the quarantine tag on the endpoint
 
 ## action: 'test connectivity'
 
 Validate connectivity to McAfee ePO
 
-Type: **test** \
+Type: **test** <br>
 Read only: **True**
 
 #### Action Parameters
@@ -75,7 +75,7 @@ No Output
 
 Add a tag to an endpoint
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -104,7 +104,7 @@ summary.total_objects_successful | numeric | | 0 |
 
 Remove a tag from the endpoint
 
-Type: **generic** \
+Type: **generic** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -133,7 +133,7 @@ summary.total_objects_successful | numeric | | 0 |
 
 Get information about an endpoint
 
-Type: **investigate** \
+Type: **investigate** <br>
 Read only: **True**
 
 If a quarantine tag is specified, this will return whether or not the device is currently quarantined.
@@ -210,7 +210,7 @@ summary.total_objects_successful | numeric | | 0 |
 
 Send the quarantine tag to the endpoint
 
-Type: **contain** \
+Type: **contain** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -237,7 +237,7 @@ summary.total_objects_successful | numeric | | 0 |
 
 Remove the quarantine tag on the endpoint
 
-Type: **correct** \
+Type: **correct** <br>
 Read only: **False**
 
 #### Action Parameters
@@ -264,7 +264,7 @@ ______________________________________________________________________
 
 Auto-generated Splunk SOAR Connector documentation.
 
-Copyright 2025 Splunk Inc.
+Copyright 2026 Splunk Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
