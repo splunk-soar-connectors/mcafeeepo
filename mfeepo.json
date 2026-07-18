@@ -54,7 +54,7 @@
             "data_type": "boolean",
             "order": 5,
             "description": "Verify Server Certificate",
-            "default": false
+            "default": true
         }
     },
     "actions": [

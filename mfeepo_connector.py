@@ -88,7 +88,7 @@ class EpoConnector(BaseConnector):
                 url,
                 auth=(self._username, self._password),
                 params=params,
-                verify=config.get(phantom.APP_JSON_VERIFY, False),
+                verify=config.get(phantom.APP_JSON_VERIFY, True),
                 timeout=DEFAULT_TIMEOUT,
             )
         except Exception as e:
