@@ -356,9 +356,17 @@ class EpoConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        for r in result:
-            if r[IP_ADDR] == host or r[NAME].lower() == host.lower():
-                return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved device info"), r
+        matching_hosts = [r for r in result if r[IP_ADDR] == host or r[NAME].lower() == host.lower()]
+        if len(matching_hosts) > 1:
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Multiple ePO devices exactly match '{host}'. Use an unambiguous IP address or remove stale records.",
+                ),
+                None,
+            )
+        if matching_hosts:
+            return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved device info"), matching_hosts[0]
 
         return action_result.set_status(phantom.APP_ERROR, "Failed to locate host"), None
 
