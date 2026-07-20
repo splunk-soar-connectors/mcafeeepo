@@ -1,6 +1,6 @@
 # File: mfeepo_connector.py
 #
-# Copyright (c) 2016-2025 Splunk Inc.
+# Copyright (c) 2016-2026 Splunk Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -88,7 +88,7 @@ class EpoConnector(BaseConnector):
                 url,
                 auth=(self._username, self._password),
                 params=params,
-                verify=config.get(phantom.APP_JSON_VERIFY, False),
+                verify=config.get(phantom.APP_JSON_VERIFY, True),
                 timeout=DEFAULT_TIMEOUT,
             )
         except Exception as e:
@@ -257,15 +257,15 @@ class EpoConnector(BaseConnector):
 
     def _apply_tag(self, action_result, host, tag):
         try:
-            _, res = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, _ = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
 
         except Exception:  # Something went wrong
             return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
 
-        if res == 0:  # Something else went wrong
-            return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
-        else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
 
     def _remove_tag(self, param):
         """actual handler for remove_tag action"""
@@ -316,14 +316,14 @@ class EpoConnector(BaseConnector):
 
     def _clear_tag(self, action_result, host, tag):
         try:
-            _, resp = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, _ = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
 
-        if resp == 0:
-            return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
-        else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
 
     def _get_device_info(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -356,9 +356,17 @@ class EpoConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        for r in result:
-            if r[IP_ADDR] == host or r[NAME].lower() == host.lower():
-                return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved device info"), r
+        matching_hosts = [r for r in result if r[IP_ADDR] == host or r[NAME].lower() == host.lower()]
+        if len(matching_hosts) > 1:
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Multiple ePO devices exactly match '{host}'. Use an unambiguous IP address or remove stale records.",
+                ),
+                None,
+            )
+        if matching_hosts:
+            return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved device info"), matching_hosts[0]
 
         return action_result.set_status(phantom.APP_ERROR, "Failed to locate host"), None
 

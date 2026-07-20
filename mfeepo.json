@@ -18,7 +18,7 @@
         "McAfee ePO v5.3.2"
     ],
     "python_version": "3.9, 3.13",
-    "license": "Copyright (c) 2016-2025 Splunk Inc.",
+    "license": "Copyright (c) 2016-2026 Splunk Inc.",
     "fips_compliant": true,
     "configuration": {
         "username": {
@@ -54,7 +54,7 @@
             "data_type": "boolean",
             "order": 5,
             "description": "Verify Server Certificate",
-            "default": false
+            "default": true
         }
     },
     "actions": [
