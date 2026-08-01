@@ -154,18 +154,21 @@ class EpoConnector(BaseConnector):
         thread = threading.Thread(target=self._wait_for_wakeup)
         thread.start()
         try:
-            _, res = self._make_rest_call("system.wakeupAgent", {"param1": host}, action_result)
+            ret_val, res = self._make_rest_call("system.wakeupAgent", {"param1": host}, action_result)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self._join_thread(thread)
             return action_result.set_status(phantom.APP_ERROR, error_message)
 
         self._join_thread(thread)
+        if phantom.is_fail(ret_val):
+            return action_result.get_status()
+
         self.debug_print(f"Response after attempting to wake up agent: {res}")
-        if res == 0:
+        if not isinstance(res, int) or isinstance(res, bool) or res <= 0:
             return action_result.set_status(phantom.APP_ERROR, "Failed to wakeup agent")
-        else:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully woke up agent")
+
+        return action_result.set_status(phantom.APP_SUCCESS, "Successfully woke up agent")
 
     def _join_thread(self, thread):
         self._lock.acquire()
@@ -257,13 +260,16 @@ class EpoConnector(BaseConnector):
 
     def _apply_tag(self, action_result, host, tag):
         try:
-            ret_val, _ = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, affected_systems = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
 
         except Exception:  # Something went wrong
             return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
+
+        if not isinstance(affected_systems, int) or isinstance(affected_systems, bool) or affected_systems <= 0:
+            return action_result.set_status(phantom.APP_ERROR, "Tag assignment did not affect any systems")
 
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
 
@@ -316,12 +322,15 @@ class EpoConnector(BaseConnector):
 
     def _clear_tag(self, action_result, host, tag):
         try:
-            ret_val, _ = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, affected_systems = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
+
+        if not isinstance(affected_systems, int) or isinstance(affected_systems, bool) or affected_systems <= 0:
+            return action_result.set_status(phantom.APP_ERROR, "Tag removal did not affect any systems")
 
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
 
