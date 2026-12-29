@@ -154,7 +154,9 @@ class EpoConnector(BaseConnector):
         thread = threading.Thread(target=self._wait_for_wakeup)
         thread.start()
         try:
-            ret_val, res = self._make_rest_call("system.wakeupAgent", {"param1": host}, action_result)
+            ret_val, res = self._make_rest_call(
+                "system.wakeupAgent", {"param1": host}, action_result
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self._join_thread(thread)
@@ -196,7 +198,9 @@ class EpoConnector(BaseConnector):
         " Also, fix the case of the tag
         """
         try:
-            ret_val, tag_dicts = self._make_rest_call("system.findTag", {"param1": tag}, action_result)
+            ret_val, tag_dicts = self._make_rest_call(
+                "system.findTag", {"param1": tag}, action_result
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(phantom.APP_ERROR, error_message), None
@@ -226,7 +230,10 @@ class EpoConnector(BaseConnector):
         if quarantine:
             tag = self.get_config().get(EPO_JSON_QTAG, "")
             if not tag:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide the quarantine tag in asset configuration parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide the quarantine tag in asset configuration parameter",
+                )
         else:
             tag = param[EPO_JSON_TAG]
 
@@ -254,13 +261,19 @@ class EpoConnector(BaseConnector):
         ret_val = self._wakeup_agent(action_result, host)
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Assigned tag but host did not receive configuration")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Assigned tag but host did not receive configuration"
+            )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Assigned tag and host received configuration")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Assigned tag and host received configuration"
+        )
 
     def _apply_tag(self, action_result, host, tag):
         try:
-            ret_val, affected_systems = self._make_rest_call("system.applyTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, affected_systems = self._make_rest_call(
+                "system.applyTag", {"param1": host, "param2": tag}, action_result
+            )
 
         except Exception:  # Something went wrong
             return action_result.set_status(phantom.APP_ERROR, "Failed to assign tag")
@@ -268,8 +281,14 @@ class EpoConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if not isinstance(affected_systems, int) or isinstance(affected_systems, bool) or affected_systems <= 0:
-            return action_result.set_status(phantom.APP_ERROR, "Tag assignment did not affect any systems")
+        if (
+            not isinstance(affected_systems, int)
+            or isinstance(affected_systems, bool)
+            or affected_systems <= 0
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR, "Tag assignment did not affect any systems"
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully assigned tag")
 
@@ -288,7 +307,10 @@ class EpoConnector(BaseConnector):
         if quarantine:
             tag = self.get_config().get(EPO_JSON_QTAG, "")
             if not tag:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide the quarantine tag in asset configuration parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide the quarantine tag in asset configuration parameter",
+                )
         else:
             tag = param[EPO_JSON_TAG]
 
@@ -316,21 +338,33 @@ class EpoConnector(BaseConnector):
         ret_val = self._wakeup_agent(action_result, host)
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Removed tag but host did not receive configuration")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Removed tag but host did not receive configuration"
+            )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Removed tag and host received configuration")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Removed tag and host received configuration"
+        )
 
     def _clear_tag(self, action_result, host, tag):
         try:
-            ret_val, affected_systems = self._make_rest_call("system.clearTag", {"param1": host, "param2": tag}, action_result)
+            ret_val, affected_systems = self._make_rest_call(
+                "system.clearTag", {"param1": host, "param2": tag}, action_result
+            )
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Failed to remove tag")
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if not isinstance(affected_systems, int) or isinstance(affected_systems, bool) or affected_systems <= 0:
-            return action_result.set_status(phantom.APP_ERROR, "Tag removal did not affect any systems")
+        if (
+            not isinstance(affected_systems, int)
+            or isinstance(affected_systems, bool)
+            or affected_systems <= 0
+        ):
+            return action_result.set_status(
+                phantom.APP_ERROR, "Tag removal did not affect any systems"
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully removed tag")
 
@@ -365,7 +399,9 @@ class EpoConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
 
-        matching_hosts = [r for r in result if r[IP_ADDR] == host or r[NAME].lower() == host.lower()]
+        matching_hosts = [
+            r for r in result if r[IP_ADDR] == host or r[NAME].lower() == host.lower()
+        ]
         if len(matching_hosts) > 1:
             return (
                 action_result.set_status(
@@ -375,7 +411,9 @@ class EpoConnector(BaseConnector):
                 None,
             )
         if matching_hosts:
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved device info"), matching_hosts[0]
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Successfully retrieved device info"
+            ), matching_hosts[0]
 
         return action_result.set_status(phantom.APP_ERROR, "Failed to locate host"), None
 
