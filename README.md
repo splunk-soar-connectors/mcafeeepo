@@ -1,7 +1,7 @@
 # McAfee ePO
 
 Publisher: Splunk <br>
-Connector Version: 2.1.6 <br>
+Connector Version: 2.2.0 <br>
 Product Vendor: McAfee <br>
 Product Name: McAfee ePO <br>
 Minimum Product Version: 5.2.0
