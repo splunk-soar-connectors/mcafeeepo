@@ -25,7 +25,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Local imports
-from mfeepo_consts import *
+import mfeepo_consts as consts
 
 
 class EpoConnector(BaseConnector):
@@ -54,7 +54,7 @@ class EpoConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -89,7 +89,7 @@ class EpoConnector(BaseConnector):
                 auth=(self._username, self._password),
                 params=params,
                 verify=config.get(phantom.APP_JSON_VERIFY, True),
-                timeout=DEFAULT_TIMEOUT,
+                timeout=consts.DEFAULT_TIMEOUT,
             )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
@@ -129,8 +129,8 @@ class EpoConnector(BaseConnector):
         " Replace periods w/ underscores in key names
         """
         try:
-            x[KEY_TAGS] = [{"Tag": v.strip()} for v in x[KEY_TAGS].split(",")]
-            x[KEY_ETAGS] = [{"Tag": v.strip()} for v in x[KEY_ETAGS].split(",")]
+            x[consts.KEY_TAGS] = [{"Tag": v.strip()} for v in x[consts.KEY_TAGS].split(",")]
+            x[consts.KEY_ETAGS] = [{"Tag": v.strip()} for v in x[consts.KEY_ETAGS].split(",")]
         except Exception:  # Something went wrong. Probably the wrong dictionary
             pass
         return dict((k.replace(".", "_"), v) for k, v in x.items())
@@ -225,17 +225,17 @@ class EpoConnector(BaseConnector):
     def __add_tag(self, param, quarantine=False):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        host = param[EPO_JSON_HOST]  # Endpoint to add tag to
-        wakeup_agent = param.get(EPO_JSON_WAKEUP_AGENT, False)
+        host = param[consts.EPO_JSON_HOST]  # Endpoint to add tag to
+        wakeup_agent = param.get(consts.EPO_JSON_WAKEUP_AGENT, False)
         if quarantine:
-            tag = self.get_config().get(EPO_JSON_QTAG, "")
+            tag = self.get_config().get(consts.EPO_JSON_QTAG, "")
             if not tag:
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     "Please provide the quarantine tag in asset configuration parameter",
                 )
         else:
-            tag = param[EPO_JSON_TAG]
+            tag = param[consts.EPO_JSON_TAG]
 
         ret_val, tag = self._validate_tag(action_result, host, tag)
 
@@ -250,7 +250,7 @@ class EpoConnector(BaseConnector):
             return action_result.get_status()
 
         # Endpoint already has tag
-        if self._check_tag(r_dict[KEY_TAGS], tag):
+        if self._check_tag(r_dict[consts.KEY_TAGS], tag):
             return action_result.set_status(phantom.APP_SUCCESS, "Success, tag already added")
 
         ret_val = self._apply_tag(action_result, host, tag)
@@ -302,17 +302,17 @@ class EpoConnector(BaseConnector):
     def __remove_tag(self, param, quarantine=False):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        host = param[EPO_JSON_HOST]  # Endpoint to remove tag from
-        wakeup_agent = param.get(EPO_JSON_WAKEUP_AGENT, False)
+        host = param[consts.EPO_JSON_HOST]  # Endpoint to remove tag from
+        wakeup_agent = param.get(consts.EPO_JSON_WAKEUP_AGENT, False)
         if quarantine:
-            tag = self.get_config().get(EPO_JSON_QTAG, "")
+            tag = self.get_config().get(consts.EPO_JSON_QTAG, "")
             if not tag:
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     "Please provide the quarantine tag in asset configuration parameter",
                 )
         else:
-            tag = param[EPO_JSON_TAG]
+            tag = param[consts.EPO_JSON_TAG]
 
         ret_val, tag = self._validate_tag(action_result, host, tag)
 
@@ -327,7 +327,7 @@ class EpoConnector(BaseConnector):
             return action_result.get_status()
 
         # Endpoint already has tag
-        if not self._check_tag(r_dict[KEY_TAGS], tag):
+        if not self._check_tag(r_dict[consts.KEY_TAGS], tag):
             return action_result.set_status(phantom.APP_SUCCESS, "Success, tag not present")
 
         ret_val = self._clear_tag(action_result, host, tag)
@@ -371,7 +371,7 @@ class EpoConnector(BaseConnector):
     def _get_device_info(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        host = param[EPO_JSON_HOST]  # Endpoint to get info from
+        host = param[consts.EPO_JSON_HOST]  # Endpoint to get info from
 
         ret_val, r_dict = self._find(action_result, host)
 
@@ -380,8 +380,8 @@ class EpoConnector(BaseConnector):
 
         config = self.get_config()
         r_dict = self._transmogrify_dict(r_dict)
-        r_dict["EPO_IP/Hostname"] = config[EPO_JSON_HOST]
-        r_dict["EPO_Port"] = config[EPO_JSON_PORT]
+        r_dict["EPO_IP/Hostname"] = config[consts.EPO_JSON_HOST]
+        r_dict["EPO_Port"] = config[consts.EPO_JSON_PORT]
         action_result.add_data(r_dict)
         return action_result.get_status()
 
@@ -400,7 +400,7 @@ class EpoConnector(BaseConnector):
             return action_result.get_status(), None
 
         matching_hosts = [
-            r for r in result if r[IP_ADDR] == host or r[NAME].lower() == host.lower()
+            r for r in result if r[consts.IP_ADDR] == host or r[consts.NAME].lower() == host.lower()
         ]
         if len(matching_hosts) > 1:
             return (
@@ -440,11 +440,11 @@ class EpoConnector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._host = config[EPO_JSON_HOST]
-        self._port = config[EPO_JSON_PORT]
+        self._host = config[consts.EPO_JSON_HOST]
+        self._port = config[consts.EPO_JSON_PORT]
         self._url = f"https://{self._host}:{self._port}/remote/"
-        self._username = config[EPO_JSON_USERNAME]
-        self._password = config[EPO_JSON_PASSWORD]
+        self._username = config[consts.EPO_JSON_USERNAME]
+        self._password = config[consts.EPO_JSON_PASSWORD]
 
         return phantom.APP_SUCCESS
 
