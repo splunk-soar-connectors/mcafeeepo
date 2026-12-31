@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.2.0 <br>
 Product Vendor: McAfee <br>
 Product Name: McAfee ePO <br>
-Minimum Product Version: 5.2.0
+Minimum Product Version: 7.0.0
 
 This app implements various endpoint based investigative and containment actions by integrating with McAfee ePO
 
