@@ -118,10 +118,7 @@ class EpoConnector(BaseConnector):
         """
         # Convert tags to a list from a string
         tags = [x.strip() for x in tags.split(",")]
-        if tag in tags:
-            return True
-        else:
-            return False
+        return tag in tags
 
     def _transmogrify_dict(self, x):
         """Turn the tags from the literal string "tag1, tag2,...
