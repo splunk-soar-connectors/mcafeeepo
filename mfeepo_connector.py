@@ -1,4 +1,4 @@
-# File: mfeepo_connector.py
+# This source file is mfeepo_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
